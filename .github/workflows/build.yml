@@ -82,7 +82,7 @@ jobs:
                       break
           if not found:
               raise SystemExit("Could not locate requirements = in buildozer.spec")
-          lines += ["", "p4a.branch = master", "p4a.local_recipes = ../../../../p4a-recipes"]
+          lines += ["", "p4a.branch = master", f"p4a.local_recipes = {Path('p4a-recipes').resolve()}"]
           p.write_text("\n".join(lines) + "\n")
           PY
           grep -n '^requirements\|^p4a\.' buildozer.spec
