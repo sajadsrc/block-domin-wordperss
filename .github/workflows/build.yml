@@ -30,6 +30,43 @@ jobs:
 
           recipe = Pygame261Recipe()
           PY
+          mkdir -p p4a-recipes/python3/patches
+          cat > p4a-recipes/python3/__init__.py <<'PY'
+          from pythonforandroid.recipes.python3 import Python3Recipe as BasePython3Recipe
+
+          class AndroidPython3Recipe(BasePython3Recipe):
+              patches = BasePython3Recipe.patches + ["patches/disable_grp_getgrall.patch"]
+
+          recipe = AndroidPython3Recipe()
+          PY
+          cat > p4a-recipes/python3/patches/disable_grp_getgrall.patch <<'PATCH'
+          --- a/Modules/grpmodule.c
+          +++ b/Modules/grpmodule.c
+          @@ -273,22 +273,7 @@
+           grp_getgrall_impl(PyObject *module)
+           /*[clinic end generated code: output=585dad35e2e763d7 input=d7df76c825c367df]*/
+           {
+          -    PyObject *d;
+          -    struct group *p;
+          -
+          -    if ((d = PyList_New(0)) == NULL)
+          -        return NULL;
+          -    setgrent();
+          -    while ((p = getgrent()) != NULL) {
+          -        PyObject *v = mkgrent(module, p);
+          -        if (v == NULL || PyList_Append(d, v) != 0) {
+          -            Py_XDECREF(v);
+          -            Py_DECREF(d);
+          -            endgrent();
+          -            return NULL;
+          -        }
+          -        Py_DECREF(v);
+          -    }
+          -    endgrent();
+          -    return d;
+          +    return PyList_New(0);
+           }
+          PATCH
           python - <<'PY'
           from pathlib import Path
           p = Path("buildozer.spec")
