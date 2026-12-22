@@ -82,7 +82,15 @@ jobs:
                       break
           if not found:
               raise SystemExit("Could not locate requirements = in buildozer.spec")
-          lines += ["", "p4a.branch = master", f"p4a.local_recipes = {Path('p4a-recipes').resolve()}"]
+          # Put python-for-android options inside [app], not [buildozer].
+          app_index = next((i for i, line in enumerate(lines) if line.strip() == "[app]"), None)
+          if app_index is None:
+              raise SystemExit("Missing [app] section in buildozer.spec")
+          next_section = next((i for i in range(app_index + 1, len(lines)) if lines[i].strip().startswith("[") and lines[i].strip().endswith("]")), len(lines))
+          app_lines = lines[app_index + 1:next_section]
+          app_lines = [line for line in app_lines if not line.strip().startswith(("p4a.branch", "p4a.local_recipes"))]
+          app_lines += ["p4a.branch = master", f"p4a.local_recipes = {Path('p4a-recipes').resolve()}"]
+          lines = lines[:app_index + 1] + app_lines + lines[next_section:]
           p.write_text("\n".join(lines) + "\n")
           PY
           grep -n '^requirements\|^p4a\.' buildozer.spec
